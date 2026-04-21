@@ -19,23 +19,30 @@ def webhook():
     chat_id = update["message"]["chat"]["id"]
     user_text = update["message"].get("text", "")
 
-    # # Call Gemini API
-    # gemini_url = (
-    #     "https://generativelanguage.googleapis.com/v1beta/models/"
-    #     "gemini-1.5-flash:generateContent"
-    # )
-    # payload = {
-    #     "contents": [{"parts": [{"text": user_text}]}]
-    # }
-    # try:
-    #     response = requests.post(
-    #         gemini_url,
-    #         params={"key": GEMINI_API_KEY},
-    #         json=payload
-    #     ).json()
-    #     reply = response["candidates"][0]["content"]["parts"][0]["text"]
-    # except Exception as e:
-    #     reply = "Sorry, I couldn't generate a response."
+    # Call Gemini API
+    gemini_url = (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        "gemma-3-27b-it:generateContent"
+    )
+    payload = {
+        "contents": [{"parts": [{"text": user_text}]}],
+        "system_instruction": {"parts": [{"text": """
+        You are a professional translator between Uzbek and Russian.
+        If text in Russian translate to Uzbek.
+        If text in Uzbek translate to Russian.
+        If text in other language, respond that you only understand Uzbek and Russian.
+        Return only translation.
+        """}]}
+    }
+    try:
+        response = requests.post(
+            gemini_url,
+            params={"key": GEMINI_API_KEY},
+            json=payload
+        ).json()
+        reply = response["candidates"][0]["content"]["parts"][0]["text"]
+    except Exception as e:
+        reply = "Sorry, I couldn't generate a response."
 
     # Send message back to Telegram
     try:
@@ -43,7 +50,7 @@ def webhook():
             f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage",
             json={
                 "chat_id": chat_id,
-                "text": "Hello"
+                "text": reply
             }
         )
     except Exception as e:
