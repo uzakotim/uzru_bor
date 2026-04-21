@@ -20,10 +20,7 @@ def webhook():
     user_text = update["message"].get("text", "")
 
     # Call Gemini API
-    gemini_url = (
-        "https://generativelanguage.googleapis.com/v1beta/models/"
-        "gemma-3-27b-it:generateContent"
-    )
+    gemini_url = "https://generativelanguage.googleapis.com/v1beta/models/gemma-4-31b-it:generateContent"
     payload = {
         "contents": [{"parts": [{"text": user_text}]}],
         "system_instruction": {"parts": [{"text": """
@@ -40,7 +37,7 @@ def webhook():
             params={"key": GEMINI_API_KEY},
             json=payload
         ).json()
-        reply = response["candidates"][0]["content"]["parts"][0]["text"]
+        reply = response["candidates"][0]["content"]["parts"][1]["text"]
     except Exception as e:
         reply = "Sorry, I couldn't generate a response."
 
